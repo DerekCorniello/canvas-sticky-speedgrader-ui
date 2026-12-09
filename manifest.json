@@ -8,10 +8,20 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{7a7a89bb-2425-43b2-a522-0460894a40d4}",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
   "content_scripts": [
     {
       "matches": [
-        "https://*.instructure.com/*"
+        "https://*.instructure.com/courses/*/gradebook/speed_grader*"
       ],
       "css": [
         "content.css"

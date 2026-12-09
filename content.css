@@ -9,6 +9,12 @@
     position: sticky !important;
     z-index: 10;
     background-color: var(--bcbackground-0, Canvas) !important;
+    box-sizing: border-box;
+    width: calc(100% + var(--sg-panel-inset, 0px) + var(--sg-panel-right-inset, 0px)) !important;
+    max-width: none !important;
+    margin-inline-start: calc(-1 * var(--sg-panel-inset, 0px)) !important;
+    padding-inline-start: var(--sg-panel-inset, 0px) !important;
+    padding-inline-end: var(--sg-panel-right-inset, 0px) !important;
   }
 
   .sg-sticky-files {
@@ -20,31 +26,76 @@
 
   .sg-sticky-comment-heading {
     bottom: var(--sg-comments-height, 0px);
-    display: block !important;
-    width: 100%;
-    box-sizing: border-box;
-    isolation: isolate;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #8d959f;
+    padding-block: 0.5rem !important;
   }
 
-  .sg-sticky-comment-heading::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline: -100vw;
-    z-index: -1;
-    pointer-events: none;
-    background-color: var(--bcbackground-0, Canvas);
-    border-top: 1px solid #8d959f;
+  .sg-sticky-comment-heading h2 {
+    margin-block: 0 !important;
+  }
+
+  .sg-sticky-comment-heading > :first-child:not(.sg-comments-toggle) {
+    display: flex;
+    align-items: center;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
   }
 
   .sg-sticky-comments {
     bottom: 0;
-    max-height: 36vh;
+    max-height: 28vh;
     overflow-y: auto;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+  }
+
+  .sg-sticky-comments > :first-child,
+  .sg-sticky-comments > div {
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+  }
+
+  .sg-sticky-comments [data-testid="RCEStatusBar"] {
+    margin-block: 0 !important;
+    padding-block: 0.25rem !important;
+  }
+
+  .sg-sticky-comments .tox-editor-container .tox-toolbar,
+  .sg-sticky-comments .tox-editor-container .tox-toolbar-overlord {
+    margin-bottom: 0 !important;
   }
 
   .sg-sticky-comments .tox.tox-tinymce,
   .sg-sticky-comments .rce-wrapper textarea {
-    height: 160px !important;
+    height: 112px !important;
   }
+}
+
+.sg-comments-toggle {
+  flex: none;
+  margin-inline-start: 0.75rem;
+  margin-inline-end: 0;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sg-comments-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sg-comments-collapsed .sg-sticky-comments {
+  display: none !important;
+}
+
+.sg-files-stuck .sg-student-viewed-notice {
+  display: none !important;
 }
