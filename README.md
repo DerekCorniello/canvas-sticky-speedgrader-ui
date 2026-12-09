@@ -13,7 +13,7 @@ Reload an open SpeedGrader tab after installing. The layout activates when the m
 
 ## Check the layout
 
-Open a submitted assignment with file links and a long rubric. Scroll the grading pane and verify that the file links remain at the top while the comment editor and Submit Comment button remain at the bottom. The sticky backgrounds should reach both edges of the grading pane, including after resizing it. Hide and show the comments, then switch students and repeat. The earlier layout was checked in Zen and Chromium; the current changes need a new live check.
+Open a submitted assignment with file links, a long rubric, and several existing comments. Scroll the grading pane and verify that the file links remain at the top while the comment editor and Submit Comment button remain at the bottom. Existing comments should stack below the heading and scroll within a bounded area. The sticky backgrounds should reach both edges of the grading pane, including after resizing it. Hide and show the comments, then switch students and repeat. The earlier layout was checked in Zen and Chromium; the current changes need a new live check.
 
 The `demo/` directory has a test assignment, a ten-row rubric, and a Python submission for Canvas Student View. Submit the file as the Test Student, leave Student View, and open the submission in SpeedGrader. Do not reset the Test Student before capturing screenshots, because resetting clears its activity.
 

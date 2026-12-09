@@ -26,9 +26,12 @@
 
   .sg-sticky-comment-heading {
     bottom: var(--sg-comments-height, 0px);
-    display: flex !important;
-    align-items: center;
-    justify-content: space-between;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    max-height: 35vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-top: 1px solid #8d959f;
     padding-block: 0.5rem !important;
   }
@@ -42,6 +45,26 @@
     align-items: center;
     margin-block: 0 !important;
     padding-block: 0 !important;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--bcbackground-0, Canvas);
+  }
+
+  .sg-sticky-comment-heading > :not(:first-child):not(.sg-comments-toggle) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+    flex-direction: column !important;
+  }
+
+  .sg-sticky-comment-heading > .sg-comments-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 
   .sg-sticky-comments {
@@ -81,7 +104,7 @@
   padding: 0.125rem 0.5rem;
   border: 1px solid currentColor;
   border-radius: 0.25rem;
-  background: transparent;
+  background: var(--bcbackground-0, Canvas);
   color: inherit;
   cursor: pointer;
   font: inherit;
