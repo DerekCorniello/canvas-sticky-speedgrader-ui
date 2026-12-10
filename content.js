@@ -11,6 +11,8 @@
   let resizeObserver = null;
   let observedPanel = null;
   let panelResizeObserver = null;
+  let observedContent = null;
+  let observedCommentBoundary = null;
   let activeFiles = null;
   let nextHistoryId = 0;
   let historyCollapsed = true;
@@ -75,6 +77,19 @@
     const panelTop = observedPanel.getBoundingClientRect().top + observedPanel.clientTop;
     const isPinned = isSticky && observedPanel.scrollTop > 0 && activeFiles.getBoundingClientRect().top <= panelTop;
     observedPanel.classList.toggle('sg-files-stuck', Boolean(isPinned));
+  }
+
+  function updateCommentFlowState() {
+    if (!observedPanel || !observedContent || !observedCommentBoundary) return;
+    const inFlow = observedCommentBoundary.getBoundingClientRect().bottom <= observedPanel.getBoundingClientRect().bottom;
+    if (observedContent.classList.contains('sg-comments-in-flow') === inFlow) return;
+    observedContent.classList.toggle('sg-comments-in-flow', inFlow);
+    updateOffsets();
+  }
+
+  function updateScrollState() {
+    updateFileStickyState();
+    updateCommentFlowState();
   }
 
   function updateOffsets() {
@@ -188,13 +203,15 @@
     }
 
     if (observedPanel !== panel) {
-      observedPanel?.removeEventListener('scroll', updateFileStickyState);
+      observedPanel?.removeEventListener('scroll', updateScrollState);
       panelResizeObserver?.disconnect();
       panelResizeObserver = new ResizeObserver(scheduleLayout);
       panelResizeObserver.observe(panel);
-      panel.addEventListener('scroll', updateFileStickyState, { passive: true });
+      panel.addEventListener('scroll', updateScrollState, { passive: true });
       observedPanel = panel;
     }
+    observedContent = content;
+    observedCommentBoundary = commentHeading.previousElementSibling || rubric;
 
     if (observedComments !== comments) {
       resizeObserver?.disconnect();
@@ -203,7 +220,7 @@
       observedComments = comments;
     }
     updateOffsets();
-    updateFileStickyState();
+    updateScrollState();
   }
 
   function scheduleLayout() {
