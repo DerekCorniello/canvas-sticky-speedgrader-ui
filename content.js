@@ -11,8 +11,6 @@
   let resizeObserver = null;
   let observedPanel = null;
   let panelResizeObserver = null;
-  let observedContent = null;
-  let observedCommentBoundary = null;
   let activeFiles = null;
   let nextHistoryId = 0;
   let historyCollapsed = true;
@@ -79,19 +77,6 @@
     observedPanel.classList.toggle('sg-files-stuck', Boolean(isPinned));
   }
 
-  function updateCommentFlowState() {
-    if (!observedPanel || !observedContent || !observedCommentBoundary) return;
-    const inFlow = observedCommentBoundary.getBoundingClientRect().bottom <= observedPanel.getBoundingClientRect().bottom;
-    if (observedContent.classList.contains('sg-comments-in-flow') === inFlow) return;
-    observedContent.classList.toggle('sg-comments-in-flow', inFlow);
-    updateOffsets();
-  }
-
-  function updateScrollState() {
-    updateFileStickyState();
-    updateCommentFlowState();
-  }
-
   function updateOffsets() {
     const content = document.querySelector('.sg-sticky-content');
     const comments = content?.querySelector('.sg-sticky-comments');
@@ -132,6 +117,7 @@
 
     const historyToggle = toggleButton('sg-comment-history-toggle');
     const editorToggle = toggleButton('sg-comment-editor-toggle');
+    historyToggle.hidden = history.length === 0;
     if (history.length) historyToggle.setAttribute('aria-controls', history.map((child) => child.id).join(' '));
     else historyToggle.removeAttribute('aria-controls');
     editorToggle.setAttribute('aria-controls', comments.id);
@@ -139,9 +125,11 @@
     function sync() {
       content.classList.toggle('sg-comment-history-collapsed', historyCollapsed);
       content.classList.toggle('sg-comment-editor-collapsed', editorCollapsed);
-      historyToggle.textContent = historyCollapsed ? 'Show past comments' : 'Hide past comments';
+      const historyLabel = historyCollapsed ? 'Show past comments' : 'Hide past comments';
+      if (historyToggle.textContent !== historyLabel) historyToggle.textContent = historyLabel;
       historyToggle.setAttribute('aria-expanded', String(!historyCollapsed));
-      editorToggle.textContent = editorCollapsed ? 'Show comment box' : 'Hide comment box';
+      const editorLabel = editorCollapsed ? 'Show comment box' : 'Hide comment box';
+      if (editorToggle.textContent !== editorLabel) editorToggle.textContent = editorLabel;
       editorToggle.setAttribute('aria-expanded', String(!editorCollapsed));
       updateOffsets();
     }
@@ -203,15 +191,13 @@
     }
 
     if (observedPanel !== panel) {
-      observedPanel?.removeEventListener('scroll', updateScrollState);
+      observedPanel?.removeEventListener('scroll', updateFileStickyState);
       panelResizeObserver?.disconnect();
       panelResizeObserver = new ResizeObserver(scheduleLayout);
       panelResizeObserver.observe(panel);
-      panel.addEventListener('scroll', updateScrollState, { passive: true });
+      panel.addEventListener('scroll', updateFileStickyState, { passive: true });
       observedPanel = panel;
     }
-    observedContent = content;
-    observedCommentBoundary = commentHeading.previousElementSibling || rubric;
 
     if (observedComments !== comments) {
       resizeObserver?.disconnect();
@@ -220,7 +206,7 @@
       observedComments = comments;
     }
     updateOffsets();
-    updateScrollState();
+    updateFileStickyState();
   }
 
   function scheduleLayout() {

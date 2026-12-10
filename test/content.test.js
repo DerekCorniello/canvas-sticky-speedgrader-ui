@@ -80,7 +80,6 @@ function fixture(fileTagName = 'SECTION', commentGap = false, withAttachment = t
   rubric.parentElement = content;
   rubricButton.parentElement = rubric;
   commentHeading.parentElement = content;
-  commentHeading.previousElementSibling = rubric;
   commentHeading.nextElementSibling = commentGap ? gap : comments;
   commentsLabel.parentElement = commentHeading;
   commentHistory.parentElement = commentHeading;
@@ -230,32 +229,6 @@ test('previous comments and the comment box toggle independently', () => {
   assert.equal(page.content.style.getPropertyValue('--sg-comments-height'), '40px');
 });
 
-test('restores full comments at their natural position and hides the buttons', () => {
-  const page = fixture();
-  let rubricBottom = 700;
-  page.panel.getBoundingClientRect = () => ({ top: 0, bottom: 500, left: 0, right: 500, height: 500 });
-  page.rubric.getBoundingClientRect = () => ({ bottom: rubricBottom });
-  run(page, '/courses/123/gradebook/speed_grader');
-  const controls = page.commentHeading.querySelector('.sg-comments-controls');
-  controls.querySelector('.sg-comment-editor-toggle').click();
-
-  assert.equal(page.content.classList.contains('sg-comments-in-flow'), false);
-  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), true);
-  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), true);
-
-  rubricBottom = 500;
-  page.panel.dispatch('scroll');
-  assert.equal(page.content.classList.contains('sg-comments-in-flow'), true);
-  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), true);
-  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), true);
-
-  rubricBottom = 600;
-  page.panel.dispatch('scroll');
-  assert.equal(page.content.classList.contains('sg-comments-in-flow'), false);
-  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), true);
-  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), true);
-});
-
 test('leaves a viewed notice above the attachment block to scroll normally', () => {
   const page = fixture();
   page.viewedNotice.parentElement = page.metadata;
@@ -381,4 +354,18 @@ test('leaves other Canvas pages alone', () => {
   run(page, '/courses/123/assignments/456');
 
   assert.equal(page.content.classList.contains('sg-sticky-content'), false);
+});
+
+test('only offers the history toggle when comments exist', () => {
+  const page = fixture();
+  page.commentHeading.children.pop();
+  const observers = run(page, '/courses/123/gradebook/speed_grader');
+  const controls = page.commentHeading.querySelector('.sg-comments-controls');
+  const history = controls.querySelector('.sg-comment-history-toggle');
+  assert.equal(history.hidden, true);
+  assert.equal(controls.querySelector('.sg-comment-editor-toggle').hidden, undefined);
+
+  page.commentHeading.appendChild(page.commentHistory);
+  observers.notifyMutation();
+  assert.equal(history.hidden, false);
 });
