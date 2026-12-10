@@ -1,0 +1,11 @@
+Rubric Name,Criteria Name,Criteria Description,Criteria Enable Range,Rating Name,Rating Description,Rating Points,Rating Name,Rating Description,Rating Points,Rating Name,Rating Description,Rating Points
+Measurement summary - test rubric,Input prompt,Prompts for each measurement,FALSE,Complete,Prompts for each measurement,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Numeric conversion,Converts each response to a number,FALSE,Complete,Converts each response to a number,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Input loop,Uses a loop to collect five measurements,FALSE,Complete,Uses a loop to collect five measurements,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Data storage,Stores all five measurements in a collection,FALSE,Complete,Stores all five measurements in a collection,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Total,Computes the sum of the measurements,FALSE,Complete,Computes the sum of the measurements,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Average,Computes the sum divided by five,FALSE,Complete,Computes the sum divided by five,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Minimum,Finds the smallest measurement,FALSE,Complete,Finds the smallest measurement,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Maximum,Finds the largest measurement,FALSE,Complete,Finds the largest measurement,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Output,Prints the measurements and all four summary values with labels,FALSE,Complete,Prints the measurements and all four summary values with labels,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0
+Measurement summary - test rubric,Code organization,Uses clear names and separates collection from reporting,FALSE,Complete,Uses clear names and separates collection from reporting,1,Partial,Idea present but incomplete,0.5,Missing,Not shown,0

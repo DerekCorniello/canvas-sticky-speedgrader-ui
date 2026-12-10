@@ -15,7 +15,7 @@ Reload an open SpeedGrader tab after installing. The layout activates when the m
 
 Open a submitted assignment with file links, a long rubric, and several existing comments. Scroll the grading pane and verify that the file links remain at the top while the comment editor and Submit Comment button remain at the bottom. Show past comments and check that they stack below the heading and scroll within a bounded area. Hide the past comments while leaving the comment box open, then hide the comment box while showing the past comments. The sticky backgrounds should reach both edges of the grading pane, including after resizing it. Switch students and repeat. The earlier layout was checked in Zen and Chromium; the current changes need a new live check.
 
-The `demo/` directory has a test assignment, a ten-row rubric, and a Python submission for Canvas Student View. Submit the file as the Test Student, leave Student View, and open the submission in SpeedGrader. Do not reset the Test Student before capturing screenshots, because resetting clears its activity.
+The `demo/` directory has a test assignment, a ten-row rubric in `rubric.csv` for Canvas Enhanced Rubrics import, and a Python submission for Canvas Student View. Submit the file as the Test Student, leave Student View, and open the submission in SpeedGrader. Do not reset the Test Student before capturing screenshots, because resetting clears its activity.
 
 The extension icon is in `icons/`. `source.svg` is the editable original; the PNG files are referenced by `manifest.json` and included in store packages.
 
