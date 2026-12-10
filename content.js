@@ -12,7 +12,9 @@
   let observedPanel = null;
   let panelResizeObserver = null;
   let activeFiles = null;
-  let commentsCollapsed = false;
+  let nextHistoryId = 0;
+  let historyCollapsed = true;
+  let editorCollapsed = false;
 
   function directChildOf(element, parent) {
     while (element && element.parentElement !== parent) {
@@ -80,31 +82,64 @@
     const comments = content?.querySelector('.sg-sticky-comments');
     if (!content || !comments) return;
 
-    content.style.setProperty('--sg-comments-height', commentsCollapsed ? '0px' : `${comments.getBoundingClientRect().height}px`);
+    content.style.setProperty('--sg-comments-height', editorCollapsed ? '0px' : `${comments.getBoundingClientRect().height}px`);
   }
 
-  function addCommentsToggle(heading, comments, content) {
+  function addCommentsToggles(heading, commentsLabel, comments, content) {
     comments.id = 'sg-comments-editor';
-    let toggle = heading.querySelector('.sg-comments-toggle');
-    if (!toggle) {
-      toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'sg-comments-toggle';
-      heading.appendChild(toggle);
+    const title = directChildOf(commentsLabel, heading);
+    let controls = heading.querySelector('.sg-comments-controls');
+    if (!controls) {
+      controls = document.createElement('div');
+      controls.classList.add('sg-comments-controls');
+      heading.appendChild(controls);
     }
-    toggle.setAttribute('aria-controls', comments.id);
-    toggle.onclick = () => {
-      commentsCollapsed = !commentsCollapsed;
-      content.classList.toggle('sg-comments-collapsed', commentsCollapsed);
-      const label = commentsCollapsed ? 'Show comments' : 'Hide comments';
-      if (toggle.textContent !== label) toggle.textContent = label;
-      toggle.setAttribute('aria-expanded', String(!commentsCollapsed));
+
+    const history = [];
+    for (const child of heading.children) {
+      child.classList.toggle('sg-comments-title', child === title);
+      child.classList.toggle('sg-comment-history', child !== title && child !== controls);
+      if (child === title || child === controls) continue;
+      if (!child.id) child.id = `sg-comment-history-${nextHistoryId++}`;
+      history.push(child);
+    }
+
+    function toggleButton(className) {
+      let button = controls.querySelector(`.${className}`);
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.classList.add('sg-comments-toggle', className);
+        controls.appendChild(button);
+      }
+      return button;
+    }
+
+    const historyToggle = toggleButton('sg-comment-history-toggle');
+    const editorToggle = toggleButton('sg-comment-editor-toggle');
+    if (history.length) historyToggle.setAttribute('aria-controls', history.map((child) => child.id).join(' '));
+    else historyToggle.removeAttribute('aria-controls');
+    editorToggle.setAttribute('aria-controls', comments.id);
+
+    function sync() {
+      content.classList.toggle('sg-comment-history-collapsed', historyCollapsed);
+      content.classList.toggle('sg-comment-editor-collapsed', editorCollapsed);
+      historyToggle.textContent = historyCollapsed ? 'Show past comments' : 'Hide past comments';
+      historyToggle.setAttribute('aria-expanded', String(!historyCollapsed));
+      editorToggle.textContent = editorCollapsed ? 'Show comment box' : 'Hide comment box';
+      editorToggle.setAttribute('aria-expanded', String(!editorCollapsed));
       updateOffsets();
+    }
+
+    historyToggle.onclick = () => {
+      historyCollapsed = !historyCollapsed;
+      sync();
     };
-    content.classList.toggle('sg-comments-collapsed', commentsCollapsed);
-    const label = commentsCollapsed ? 'Show comments' : 'Hide comments';
-    if (toggle.textContent !== label) toggle.textContent = label;
-    toggle.setAttribute('aria-expanded', String(!commentsCollapsed));
+    editorToggle.onclick = () => {
+      editorCollapsed = !editorCollapsed;
+      sync();
+    };
+    sync();
   }
 
   function applyLayout() {
@@ -145,7 +180,7 @@
     rubric.classList.add('sg-sticky-rubric');
     commentHeading.classList.add('sg-sticky-comment-heading');
     comments.classList.add('sg-sticky-comments');
-    addCommentsToggle(commentHeading, comments, content);
+    addCommentsToggles(commentHeading, commentsLabel, comments, content);
     for (const element of [files, commentHeading, comments]) {
       if (!element) continue;
       clearStickyBlockers(element, panel);

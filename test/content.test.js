@@ -14,7 +14,7 @@ function element(tagName = 'DIV') {
   return {
     tagName,
     classList: {
-      add: (name) => classes.add(name),
+      add: (...names) => names.forEach((name) => classes.add(name)),
       remove: (name) => classes.delete(name),
       contains: (name) => classes.has(name),
       toggle: (name, force) => {
@@ -28,14 +28,19 @@ function element(tagName = 'DIV') {
     scrollTop: 0,
     parentElement: null,
     nextElementSibling: null,
-    querySelector: () => null,
-    appendChild(child) { child.parentElement = this; this.child = child; },
+    children: [],
+    querySelector(selector) {
+      if (!selector.startsWith('.')) return null;
+      return this.children.find((child) => child.classList.contains(selector.slice(1))) ?? null;
+    },
+    appendChild(child) { child.parentElement = this; this.children.push(child); },
     addEventListener: (name, callback) => listeners.set(name, callback),
     removeEventListener: (name) => listeners.delete(name),
     dispatch(name) { listeners.get(name)?.(); },
     click() { this.onclick?.(); },
     setAttribute: (name, value) => attributes.set(name, value),
     getAttribute: (name) => attributes.get(name),
+    removeAttribute: (name) => attributes.delete(name),
   };
 }
 
@@ -53,6 +58,7 @@ function fixture(fileTagName = 'SECTION', commentGap = false, withAttachment = t
   const rubricButton = element('BUTTON');
   const commentHeading = element('SPAN');
   const commentsLabel = element('SPAN');
+  const commentHistory = element('SECTION');
   const gap = element('SECTION');
   const comments = element('SECTION');
   const commentInput = element('SPAN');
@@ -76,7 +82,8 @@ function fixture(fileTagName = 'SECTION', commentGap = false, withAttachment = t
   commentHeading.parentElement = content;
   commentHeading.nextElementSibling = commentGap ? gap : comments;
   commentsLabel.parentElement = commentHeading;
-  commentHeading.querySelector = (selector) => selector === '.sg-comments-toggle' ? commentHeading.child ?? null : null;
+  commentHistory.parentElement = commentHeading;
+  commentHeading.children.push(commentsLabel, commentHistory);
   gap.parentElement = content;
   gap.nextElementSibling = comments;
   comments.parentElement = content;
@@ -99,11 +106,12 @@ function fixture(fileTagName = 'SECTION', commentGap = false, withAttachment = t
   files.querySelectorAll = (selector) => selector === '*' ? [viewedNotice, attachment] : [];
   metadata.querySelectorAll = () => [];
 
-  return { viewport, panel, assessment, content, submission, metadata, files, attachment, viewedNotice, rubric, rubricButton, commentHeading, comments, targets };
+  return { viewport, panel, assessment, content, submission, metadata, files, attachment, viewedNotice, rubric, rubricButton, commentHeading, commentHistory, comments, targets };
 }
 
 function run(page, pathname) {
   const resizeObservers = [];
+  const mutationObservers = [];
   vm.runInNewContext(script, {
     location: { pathname },
     document: {
@@ -115,7 +123,10 @@ function run(page, pathname) {
         return null;
       },
     },
-    MutationObserver: class { observe() {} },
+    MutationObserver: class {
+      constructor(callback) { mutationObservers.push(callback); }
+      observe() {}
+    },
     getComputedStyle: () => ({ position: 'sticky' }),
     ResizeObserver: class {
       constructor(callback) { this.callback = callback; resizeObservers.push(this); }
@@ -124,6 +135,7 @@ function run(page, pathname) {
     },
     requestAnimationFrame: (callback) => callback(),
   });
+  resizeObservers.notifyMutation = () => mutationObservers.forEach((callback) => callback());
   return resizeObservers;
 }
 
@@ -143,24 +155,77 @@ test('pins the intended regions on a modern SpeedGrader page', () => {
   assert.equal(page.rubric.classList.contains('sg-sticky-rubric'), true);
   assert.equal(page.commentHeading.classList.contains('sg-sticky-comment-heading'), true);
   assert.equal(page.comments.classList.contains('sg-sticky-comments'), true);
-  assert.equal(page.commentHeading.child.textContent, 'Hide comments');
-  assert.equal(page.commentHeading.child.getAttribute('aria-expanded'), 'true');
-  assert.equal(page.commentHeading.child.getAttribute('aria-controls'), 'sg-comments-editor');
+  assert.equal(page.commentHistory.classList.contains('sg-comment-history'), true);
+  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), true);
+  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), false);
+  const controls = page.commentHeading.querySelector('.sg-comments-controls');
+  const historyToggle = controls.querySelector('.sg-comment-history-toggle');
+  const editorToggle = controls.querySelector('.sg-comment-editor-toggle');
+  assert.equal(historyToggle.textContent, 'Show past comments');
+  assert.equal(historyToggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(historyToggle.getAttribute('aria-controls'), page.commentHistory.id);
+  assert.equal(editorToggle.textContent, 'Hide comment box');
+  assert.equal(editorToggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(editorToggle.getAttribute('aria-controls'), 'sg-comments-editor');
 });
 
-test('hides and restores the comments editor from its heading', () => {
+test('reapplying the layout reuses both controls', () => {
   const page = fixture();
   run(page, '/courses/123/gradebook/speed_grader');
+  run(page, '/courses/123/gradebook/speed_grader');
 
-  page.commentHeading.child.click();
-  assert.equal(page.content.classList.contains('sg-comments-collapsed'), true);
-  assert.equal(page.commentHeading.child.textContent, 'Show comments');
-  assert.equal(page.commentHeading.child.getAttribute('aria-expanded'), 'false');
+  const controls = page.commentHeading.children.filter((child) => child.classList.contains('sg-comments-controls'));
+  assert.equal(controls.length, 1);
+  assert.equal(controls[0].children.length, 2);
+  assert.equal(page.commentHeading.children.filter((child) => child.classList.contains('sg-comment-history')).length, 1);
+});
+
+test('new comments inherit the current history visibility after Canvas updates', () => {
+  const page = fixture();
+  const observers = run(page, '/courses/123/gradebook/speed_grader');
+  const controls = page.commentHeading.querySelector('.sg-comments-controls');
+  const historyToggle = controls.querySelector('.sg-comment-history-toggle');
+  historyToggle.click();
+
+  const newComment = element('SECTION');
+  page.commentHeading.appendChild(newComment);
+  observers.notifyMutation();
+
+  assert.equal(newComment.classList.contains('sg-comment-history'), true);
+  assert.notEqual(newComment.id, page.commentHistory.id);
+  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), false);
+  assert.equal(historyToggle.getAttribute('aria-controls'), `${page.commentHistory.id} ${newComment.id}`);
+  assert.equal(page.commentHeading.children.filter((child) => child.classList.contains('sg-comments-controls')).length, 1);
+});
+
+test('previous comments and the comment box toggle independently', () => {
+  const page = fixture();
+  run(page, '/courses/123/gradebook/speed_grader');
+  const controls = page.commentHeading.querySelector('.sg-comments-controls');
+  const historyToggle = controls.querySelector('.sg-comment-history-toggle');
+  const editorToggle = controls.querySelector('.sg-comment-editor-toggle');
+
+  historyToggle.click();
+  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), false);
+  assert.equal(historyToggle.textContent, 'Hide past comments');
+  assert.equal(historyToggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), false);
+  assert.equal(page.content.style.getPropertyValue('--sg-comments-height'), '40px');
+
+  editorToggle.click();
+  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), true);
+  assert.equal(editorToggle.textContent, 'Show comment box');
+  assert.equal(editorToggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), false);
   assert.equal(page.content.style.getPropertyValue('--sg-comments-height'), '0px');
 
-  page.commentHeading.child.click();
-  assert.equal(page.content.classList.contains('sg-comments-collapsed'), false);
-  assert.equal(page.commentHeading.child.textContent, 'Hide comments');
+  historyToggle.click();
+  assert.equal(page.content.classList.contains('sg-comment-history-collapsed'), true);
+  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), true);
+
+  editorToggle.click();
+  assert.equal(page.content.classList.contains('sg-comment-editor-collapsed'), false);
+  assert.equal(editorToggle.textContent, 'Hide comment box');
   assert.equal(page.content.style.getPropertyValue('--sg-comments-height'), '40px');
 });
 

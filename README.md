@@ -1,6 +1,6 @@
 # Canvas SpeedGrader Sticky Panels
 
-Keeps the submission file controls at the top of SpeedGrader's grading pane and the assignment comment editor at the bottom while the grading pane scrolls normally. The comment editor has a Hide comments button. A "Student Viewed" notice in the file area remains visible until the file area pins at the top. The extension does not read or send grades, comments, or submissions outside the page.
+Keeps the submission file controls at the top of SpeedGrader's grading pane and the assignment comment editor at the bottom while the grading pane scrolls normally. Separate buttons show or hide past comments and the comment box. Past comments start hidden; the comment box starts visible. A "Student Viewed" notice in the file area remains visible until the file area pins at the top. The extension does not read or send grades, comments, or submissions outside the page.
 
 This version targets the modern SpeedGrader at `https://*.instructure.com/courses/.../gradebook/speed_grader`. It uses Canvas's `data-testid` attributes instead of generated CSS class names. If your institution uses a custom Canvas domain, add its HTTPS match pattern to `manifest.json` before loading the extension.
 
@@ -13,7 +13,7 @@ Reload an open SpeedGrader tab after installing. The layout activates when the m
 
 ## Check the layout
 
-Open a submitted assignment with file links, a long rubric, and several existing comments. Scroll the grading pane and verify that the file links remain at the top while the comment editor and Submit Comment button remain at the bottom. Existing comments should stack below the heading and scroll within a bounded area. The sticky backgrounds should reach both edges of the grading pane, including after resizing it. Hide and show the comments, then switch students and repeat. The earlier layout was checked in Zen and Chromium; the current changes need a new live check.
+Open a submitted assignment with file links, a long rubric, and several existing comments. Scroll the grading pane and verify that the file links remain at the top while the comment editor and Submit Comment button remain at the bottom. Show past comments and check that they stack below the heading and scroll within a bounded area. Hide the past comments while leaving the comment box open, then hide the comment box while showing the past comments. The sticky backgrounds should reach both edges of the grading pane, including after resizing it. Switch students and repeat. The earlier layout was checked in Zen and Chromium; the current changes need a new live check.
 
 The `demo/` directory has a test assignment, a ten-row rubric, and a Python submission for Canvas Student View. Submit the file as the Test Student, leave Student View, and open the submission in SpeedGrader. Do not reset the Test Student before capturing screenshots, because resetting clears its activity.
 
