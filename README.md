@@ -37,6 +37,10 @@ The `demo/` directory has a test assignment, a ten-row rubric in `rubric.csv` fo
 
 The extension icon is in `icons/`. `source.svg` is the editable original; the PNG files are referenced by `manifest.json` and included in store packages.
 
+## License
+
+The extension code and original artwork are available under the [MIT License](LICENSE). The demo screenshots contain Canvas interface elements; the MIT license does not grant rights to those third-party elements.
+
 ## Test Canvas environments
 
 UC's Canvas test environment is at `https://uc.test.instructure.com`. If your account can access it, use a test course and Test Student to exercise SpeedGrader without changing the live course. The current extension match pattern covers this domain. Canvas periodically replaces test environment changes with production data, and its feature settings can differ from production.
@@ -46,7 +50,7 @@ Instructure also provides a [Docker setup for running Canvas locally](https://gi
 ## Publish
 
 1. Test the current code in Zen and Chromium. Reload the unpacked extension and the SpeedGrader tab after each code change. Check the two rubric layouts, file pinning, both comment controls, and panel resizing.
-2. Run `npm run package` to create `dist/canvas-speedgrader-sticky-panels-0.1.0.zip`. The script requires the system `zip` command, checks that the package and manifest versions match, and includes only the manifest, content script, stylesheet, and PNG icons. It replaces an existing ZIP of the same version. The `dist/` directory is ignored by Git.
+2. Run `npm run package` to create `dist/canvas-speedgrader-sticky-panels-0.1.0.zip`. The script requires the system `zip` command, checks that the package and manifest versions match, and includes only the manifest, content script, stylesheet, PNG icons, and MIT license. It replaces an existing ZIP of the same version. The `dist/` directory is ignored by Git.
 3. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), create an item and upload the ZIP. Fill in the Store Listing, Privacy, Distribution, and Test instructions tabs. Choose **Unlisted** if people should install through a link without search discovery, or **Public** if the listing should be searchable. Both go through review. Upload the five numbered PNGs in `demo/store/` as screenshots, with `02-files-pinned.png` first. Upload `promo-small.png` as the small promo tile and `promo-marquee.png` if you want the optional marquee tile. The icon comes from the ZIP. [Chrome publishing guide](https://developer.chrome.com/docs/webstore/publish/)
 4. In the [Firefox Add-ons Developer Hub](https://addons.mozilla.org/developers/), submit the same ZIP as an add-on **listed on this site**. Add a description, screenshots, a license choice, and reviewer notes. Mozilla validates and signs the extension. A listed add-on gets an installation page and automatic updates. [Firefox submission guide](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/)
 

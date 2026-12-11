@@ -14,6 +14,7 @@ const files = [
   'manifest.json',
   'content.js',
   'content.css',
+  'LICENSE',
   'icons/icon-16.png',
   'icons/icon-48.png',
   'icons/icon-128.png',
