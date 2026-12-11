@@ -156,18 +156,19 @@
     const commentInput = content?.querySelector('[data-testid="assignment-comment-input"]');
     const submitComment = content?.querySelector('[data-testid="submit-comment-button"]');
     const rubricContent = content?.querySelector('[data-testid="enhanced-rubric-assessment-container"]');
+    const rubricAnchor = rubricContent || rubricButton;
     const attachmentLinks = content ? [...content.querySelectorAll('[data-testid^="submission-attachment-link-"]')] : [];
 
-    if (!panel || !content || !rubricButton || !commentsLabel || !commentInput || !submitComment) {
+    if (!panel || !content || !rubricAnchor || !commentsLabel || !commentInput || !submitComment) {
       return;
     }
 
-    const layout = commonAncestor([rubricButton, commentsLabel, commentInput], content);
-    const rubric = layout && directChildOf(rubricContent || rubricButton, layout);
+    const layout = commonAncestor([rubricAnchor, commentsLabel, commentInput], content);
+    const rubric = layout && directChildOf(rubricAnchor, layout);
     const commentHeading = layout && directChildOf(commentsLabel, layout);
     const comments = layout && directChildOf(commentInput, layout);
     let files = attachmentLinks.length ? commonAncestor(attachmentLinks, content) : null;
-    while (files?.parentElement && !isInside(rubricButton, files.parentElement)) {
+    while (files?.parentElement && !isInside(rubricAnchor, files.parentElement)) {
       files = files.parentElement;
     }
 

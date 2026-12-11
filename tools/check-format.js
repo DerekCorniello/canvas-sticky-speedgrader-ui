@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const files = ['manifest.json', 'content.js', 'content.css', 'package.json', 'README.md', 'test/content.test.js', '.github/workflows/check.yml'];
+const files = ['manifest.json', 'content.js', 'content.css', 'package.json', 'README.md', 'PRIVACY.md', 'test/content.test.js', 'tools/package.js', '.github/workflows/check.yml'];
 
 for (const file of files) {
   const value = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');

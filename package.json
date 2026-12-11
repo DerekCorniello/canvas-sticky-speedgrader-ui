@@ -3,8 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "lint": "node --check content.js && node --check test/content.test.js",
+    "lint": "node --check content.js && node --check test/content.test.js && node --check tools/package.js",
     "format:check": "node tools/check-format.js",
-    "test": "node --test"
+    "test": "node --test",
+    "package": "node tools/package.js"
   }
 }

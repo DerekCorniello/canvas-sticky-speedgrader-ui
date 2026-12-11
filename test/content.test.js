@@ -341,6 +341,22 @@ test('pins the rubric section inside a nested assessment container', () => {
   assert.equal(page.comments.classList.contains('sg-sticky-comments'), true);
 });
 
+test('pins the rubric when Canvas renders it without a view button', () => {
+  const page = fixture();
+  const rubricContent = element();
+  rubricContent.parentElement = page.rubric;
+  page.targets.delete('[data-testid="view-rubric-button"]');
+  page.targets.set('[data-testid="enhanced-rubric-assessment-container"]', rubricContent);
+
+  run(page, '/courses/123/gradebook/speed_grader');
+
+  assert.equal(page.content.classList.contains('sg-sticky-content'), true);
+  assert.equal(page.rubric.classList.contains('sg-sticky-rubric'), true);
+  assert.equal(page.files.classList.contains('sg-sticky-files'), true);
+  assert.equal(page.commentHeading.classList.contains('sg-sticky-comment-heading'), true);
+  assert.equal(page.comments.classList.contains('sg-sticky-comments'), true);
+});
+
 test('leaves the page alone when the editor is missing', () => {
   const page = fixture();
   page.targets.delete('[data-testid="submit-comment-button"]');
